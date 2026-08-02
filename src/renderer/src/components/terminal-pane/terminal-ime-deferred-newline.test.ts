@@ -325,6 +325,7 @@ describe('isTerminalImeProcessEnter', () => {
   const event = (overrides: Partial<KeyboardEvent> = {}) =>
     ({
       key: 'Process',
+      code: 'Enter',
       keyCode: 229,
       metaKey: false,
       ctrlKey: false,
@@ -333,7 +334,7 @@ describe('isTerminalImeProcessEnter', () => {
       ...overrides
     }) as KeyboardEvent
 
-  it.each([{ shiftKey: true }, { shiftKey: false, ctrlKey: true }])(
+  it.each([{ shiftKey: true }, { shiftKey: false, ctrlKey: true }, { code: 'NumpadEnter' }])(
     'recognizes a Windows IME modifier Enter reported as Process',
     (modifiers) => {
       expect(isTerminalImeProcessEnter(event(modifiers))).toBe(true)
@@ -345,10 +346,18 @@ describe('isTerminalImeProcessEnter', () => {
     { keyCode: 13 },
     { shiftKey: false },
     { ctrlKey: true },
-    { altKey: true }
+    { altKey: true },
+    { code: '' }
   ])('rejects a non-IME or ambiguous Process key', (override) => {
     expect(isTerminalImeProcessEnter(event(override))).toBe(false)
   })
+
+  it.each(['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyO', 'KeyP'])(
+    'rejects the IME-consumed Shift+jamo physical key %s',
+    (code) => {
+      expect(isTerminalImeProcessEnter(event({ code }))).toBe(false)
+    }
+  )
 })
 
 describe('isTerminalImeEnterKeyUp', () => {
